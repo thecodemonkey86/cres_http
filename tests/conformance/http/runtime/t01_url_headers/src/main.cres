@@ -1,0 +1,62 @@
+using cres.core.ArgumentException;
+using creslib.http.Url;
+using creslib.http.Headers;
+
+class Check {
+public:
+    static string parse(string text) {
+        try {
+            Url u = Url::parse(text);
+            return "ok " + u.toString();
+        } catch (ArgumentException e) {
+            return "ArgumentException";
+        }
+    }
+}
+
+i32 main(string[] args) {
+    Url u = Url::parse("HTTPS://Example.ORG/a/b?x=1#frag");
+    print(u.scheme() + " " + u.host() + " " + u.port().toString() + " " + u.path() + " " + u.query());
+    print(u.toString());
+    Url v = Url::parse("http://[::1]:8080");
+    print(v.scheme() + " " + v.host() + " " + v.port().toString() + " " + v.target() + " " + v.query());
+    print(v.toString());
+    print(Url::parse("http://example.org:80").toString());
+    print(Url::parse("http://example.org:81/p").toString());
+
+    print(u.resolve("c").toString());
+    print(u.resolve("../c").toString());
+    print(u.resolve("?y=2").toString());
+    print(u.resolve("http://other.org/z").toString());
+    print(u.resolve("//cdn.org/q").toString());
+    print(u.resolve("/./x").toString());
+
+    print("no scheme " + Check::parse("example.org/a"));
+    print("ftp " + Check::parse("ftp://example.org/"));
+    print("user " + Check::parse("http://me@example.org/"));
+    print("port " + Check::parse("http://example.org:70000/"));
+    print("space " + Check::parse("http://example.org/a b"));
+
+    Headers h = new Headers();
+    h.add("Accept", "a");
+    h.add("X-Test", "  one ");
+    h.add("accept", "b");
+    print("headers " + h.length().toString() + " " + string::join(", ", h.getAll("ACCEPT")));
+    print("first " + (h.get("accept") ?? "-"));
+    print("none " + (h.get("Missing") == null).toString());
+    h.set("Accept", "c");
+    print("after set " + h.length().toString() + " " + (h.get("accept") ?? "-"));
+    h.remove("ACCEPT");
+    print("after remove " + h.length().toString() + " " + h.has("Accept").toString());
+    try {
+        h.add("Bad Name", "x");
+    } catch (ArgumentException e) {
+        print("bad name ArgumentException");
+    }
+    try {
+        h.add("X", "a\r\nInjected: 1");
+    } catch (ArgumentException e) {
+        print("bad value ArgumentException");
+    }
+    return 0;
+}

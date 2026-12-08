@@ -1,0 +1,12 @@
+# Test creslib.http – Laufzeit.
+# Regel: H-5 bis H-7
+# Erwartet: Ausgabe "https 200 secure /s\nbig 200 true\ndowngrade HttpException\nuntrusted TlsException\nchunked 200 hello chunked world\nlength 200 abc\nclose 200 until the end\nsilent HttpException\nbroken HttpException\nwire GET /chunked?q=1 HTTP/1.1|Host: 127.0.0.1|Connection: close"; Exit-Code 0
+name: app
+version: 0.1.0
+type: executable
+main: src/main.cres
+sources:
+  - src
+dependencies:
+  - name: creslib.http
+    path: ../../../../..

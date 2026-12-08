@@ -1,0 +1,12 @@
+# Test creslib.http – Laufzeit.
+# Regel: H-3 bis H-6
+# Erwartet: Ausgabe "get 200 OK hello /hello?name=cres\ntype text/plain\npost 201 POST 11 hello world\nhead 200 0\nmissing 404 Not Found\nthrows 500 Internal Server Error\nredirect 200 /target GET\nsee other 200 /target GET\ntemporary 200 /target POST data\nloop HttpException\nagent cres-http/1 x 1\nbad request 400\nserved 19"; Exit-Code 0
+name: app
+version: 0.1.0
+type: executable
+main: src/main.cres
+sources:
+  - src
+dependencies:
+  - name: creslib.http
+    path: ../../../../..
